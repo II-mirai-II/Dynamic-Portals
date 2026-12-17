@@ -24,6 +24,7 @@ import net.mirai.dynamicportals.config.PortalRules;
 import net.mirai.dynamicportals.item.ModItems;
 import net.mirai.dynamicportals.party.PartyStore;
 import net.mirai.dynamicportals.progress.ProgressStore;
+import net.mirai.dynamicportals.progress.ProgressTags;
 import net.mirai.dynamicportals.requirements.RequirementEngine;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -239,6 +240,10 @@ public class ModCommands {
             }
         }
 
+        for (ServerPlayer target : targets) {
+            ProgressTags.syncWithParty(target);
+        }
+
         int playerCount = targets.size();
         int partyCount = resetPartyIds.size();
         if (scope.all()) {
@@ -298,6 +303,10 @@ public class ModCommands {
             if (partyId != null && completedPartyIds.add(partyId)) {
                 stats.add(completePartyRequirements(target, partyId, definition));
             }
+        }
+
+        for (ServerPlayer target : targets) {
+            ProgressTags.syncWithParty(target);
         }
 
         int playerCount = targets.size();

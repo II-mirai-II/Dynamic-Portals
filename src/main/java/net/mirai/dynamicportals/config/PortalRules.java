@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.mirai.dynamicportals.DynamicPortals;
+import net.mirai.dynamicportals.progress.ProgressTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.fml.event.config.ModConfigEvent;
@@ -76,6 +77,9 @@ public final class PortalRules {
                 stats.inactiveMissingRegistry
             );
         }
+
+        // Rules changed: recompute the progress tags of whoever is online (no-op while the server is starting).
+        ProgressTags.syncAllOnline();
     }
 
     public static Collection<PortalDefinition> all() {

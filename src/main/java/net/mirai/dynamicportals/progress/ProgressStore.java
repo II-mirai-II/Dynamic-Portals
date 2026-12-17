@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import net.mirai.dynamicportals.DynamicPortals;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -17,6 +19,7 @@ public final class ProgressStore {
     private static final String COMPLETED = "completed";
     private static final String INVENTORY_SNAPSHOT = "inventory_snapshot";
     private static final String PARTY_ID = "party_id";
+    private static final String SYNCED_TAGS = "synced_tags";
 
     private ProgressStore() {
     }
@@ -124,6 +127,24 @@ public final class ProgressStore {
         } else {
             root.putUUID(PARTY_ID, partyId);
         }
+    }
+
+    /** Player tags this mod added in the last sync (see ProgressTags); only these are ever removed. */
+    public static java.util.Set<String> getSyncedTags(ServerPlayer player) {
+        java.util.Set<String> tags = new java.util.LinkedHashSet<>();
+        ListTag list = rootTag(player).getList(SYNCED_TAGS, Tag.TAG_STRING);
+        for (int i = 0; i < list.size(); i++) {
+            tags.add(list.getString(i));
+        }
+        return tags;
+    }
+
+    public static void setSyncedTags(ServerPlayer player, java.util.Set<String> tags) {
+        ListTag list = new ListTag();
+        for (String tag : tags) {
+            list.add(StringTag.valueOf(tag));
+        }
+        rootTag(player).put(SYNCED_TAGS, list);
     }
 
     public static void copyForClone(ServerPlayer original, ServerPlayer clone) {

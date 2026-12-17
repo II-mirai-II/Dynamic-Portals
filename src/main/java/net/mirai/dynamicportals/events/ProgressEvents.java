@@ -5,6 +5,7 @@ import net.mirai.dynamicportals.config.PortalDefinition;
 import net.mirai.dynamicportals.config.PortalRules;
 import net.mirai.dynamicportals.party.PartyStore;
 import net.mirai.dynamicportals.progress.ProgressStore;
+import net.mirai.dynamicportals.progress.ProgressTags;
 import net.mirai.dynamicportals.requirements.RequirementEngine;
 import java.util.UUID;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,11 +34,13 @@ public class ProgressEvents {
 
         String entityId = BuiltInRegistries.ENTITY_TYPE.getKey(event.getEntity().getType()).toString();
 
+        boolean counted = false;
         for (PortalDefinition definition : PortalRules.all()) {
             Integer required = definition.killRequirements().get(entityId);
             if (required == null) {
                 continue;
             }
+            counted = true;
 
             UUID partyId = PartyStore.getPlayerParty(player);
             int current = ProgressStore.addKill(player, definition.destinationDimension(), entityId, 1);
@@ -47,6 +50,9 @@ public class ProgressEvents {
                 completePartyRequirementIfNeeded(player, partyId, definition.destinationDimension(), "kill", entityId, partyCurrent, required);
             }
             unlockPortalIfReady(player, definition);
+        }
+        if (counted) {
+            ProgressTags.syncWithParty(player);
         }
     }
 
@@ -60,6 +66,7 @@ public class ProgressEvents {
             return;
         }
 
+        boolean counted = false;
         for (PortalDefinition definition : PortalRules.all()) {
             for (var entry : definition.itemRequirements().entrySet()) {
                 String itemId = entry.getKey();
@@ -68,6 +75,7 @@ public class ProgressEvents {
                 int inventoryCount = countInInventory(player.getInventory(), itemId);
                 int snapshot = ProgressStore.getInventorySnapshot(player, itemId);
                 if (inventoryCount > snapshot) {
+                    counted = true;
                     int gained = inventoryCount - snapshot;
                     UUID partyId = PartyStore.getPlayerParty(player);
                     int current = ProgressStore.addItem(player, definition.destinationDimension(), itemId, gained);
@@ -81,6 +89,11 @@ public class ProgressEvents {
                 ProgressStore.setInventorySnapshot(player, itemId, inventoryCount);
             }
         }
+        if (counted) {
+            ProgressTags.syncWithParty(player);
+        } else if (player.tickCount % ProgressTags.PERIODIC_SYNC_TICKS == 0) {
+            ProgressTags.sync(player);
+        }
     }
 
     @SubscribeEvent
@@ -91,6 +104,7 @@ public class ProgressEvents {
 
         String advancementId = event.getAdvancement().id().toString();
 
+        boolean counted = false;
         for (PortalDefinition definition : PortalRules.all()) {
             if (!definition.advancementRequirements().contains(advancementId)) {
                 continue;
@@ -100,6 +114,7 @@ public class ProgressEvents {
             if (!firstTime) {
                 continue;
             }
+            counted = true;
 
             UUID partyId = PartyStore.getPlayerParty(player);
             completeRequirementIfNeeded(player, definition.destinationDimension(), "adv", advancementId, 1, 1, partyId == null);
@@ -107,6 +122,9 @@ public class ProgressEvents {
                 completePartyRequirementIfNeeded(player, partyId, definition.destinationDimension(), "adv", advancementId, 1, 1);
             }
             unlockPortalIfReady(player, definition);
+        }
+        if (counted) {
+            ProgressTags.syncWithParty(player);
         }
     }
 
@@ -136,6 +154,7 @@ public class ProgressEvents {
                     stack.shrink(1);
                 }
                 ProgressNotifier.bypassUnlocked(player, definition.destinationDimension(), itemId);
+                ProgressTags.sync(player);
                 event.setCancellationResult(InteractionResult.SUCCESS);
                 event.setCanceled(true);
             }
@@ -160,6 +179,7 @@ public class ProgressEvents {
             if (newlyUnlocked) {
                 ProgressStore.markPortalBypassUnlocked(player, definition.destinationDimension());
                 ProgressNotifier.bypassUnlocked(player, definition.destinationDimension(), itemId);
+                ProgressTags.sync(player);
             }
         }
     }
@@ -195,6 +215,20 @@ public class ProgressEvents {
             return;
         }
         ProgressStore.copyForClone(original, clone);
+    }
+
+    @SubscribeEvent
+    public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ProgressTags.sync(player);
+        }
+    }
+
+    @SubscribeEvent
+    public void onRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            ProgressTags.sync(player);
+        }
     }
 
     private static void unlockPortalIfReady(ServerPlayer player, PortalDefinition definition) {

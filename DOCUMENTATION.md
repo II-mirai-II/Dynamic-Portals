@@ -443,7 +443,41 @@ Portal travel flow:
 
 ---
 
-## 16. Installation
+## 16. Integration via Player Tags
+
+Since 3.1.0, portal progress is mirrored as vanilla player tags. Any system that reads tags can follow it without depending on Dynamic Portals.
+
+Every id has its `:` replaced by `.`:
+
+| Tag | Meaning |
+|---|---|
+| `dp.<dimension>.unlocked` | The player may travel to the dimension. Same rule as the portal check: party progress when in a party, individual progress otherwise, bypass included. |
+| `dp.<dimension>.kill.<entity>` | That kill requirement is complete. |
+| `dp.<dimension>.item.<item>` | That item requirement is complete. |
+| `dp.<dimension>.adv.<advancement>` | That advancement requirement is complete. |
+
+Examples:
+
+```txt
+dp.minecraft.the_nether.unlocked
+dp.minecraft.the_nether.kill.mowziesmobs.frostmaw
+dp.minecraft.the_end.kill.minecraft.blaze
+```
+
+How the tags are kept:
+
+- They are recomputed from the stored progress, never accumulated. Resets, party changes and config edits remove the stale ones.
+- Only tags added by Dynamic Portals are removed (the list is kept in the player's persistent data).
+- Sync points: login, respawn, every counted kill/item/advancement (for the whole online party), `/dp debug complete|reset`, config reload, plus a safety sync every 5 seconds.
+- Progress made before 3.1.0 appears as tags on the next login.
+
+Uses:
+
+- **FTB Quests:** a *Stage* task with the tag as the stage name. With no stage mod installed, FTB Library reads player tags, and the task checks itself periodically, so quests follow the portal progress, including past and party progress.
+- **Vanilla commands and datapacks:** `execute as @a[tag=dp.minecraft.the_nether.unlocked] run ...`.
+- **Debug:** `/tag <player> list`.
+
+## 17. Installation
 
 1. Install NeoForge for Minecraft 1.21.1.
 2. Place the Dynamic Portals jar in the `mods` folder.
@@ -455,7 +489,7 @@ The mod is allowed in modpacks.
 
 ---
 
-## 17. FAQ
+## 18. FAQ
 
 **Can I use this on multiplayer servers?**
 Yes. The mod is built with multiplayer and parties in mind.
@@ -483,7 +517,7 @@ Yes. Use `/dp debug complete <dimension> [targets]`.
 
 ---
 
-## 18. Localization
+## 19. Localization
 
 Included languages:
 
@@ -494,7 +528,7 @@ Community translations are welcome.
 
 ---
 
-## 19. Related Files
+## 20. Related Files
 
 - [README.md](README.md): short CurseForge-style overview.
 - [MOB_HEAD_ASSETS.md](MOB_HEAD_ASSETS.md): custom mob head asset guide.
