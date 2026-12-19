@@ -1,6 +1,5 @@
 package net.mirai.dynamicportals.network;
 
-import java.util.Set;
 import java.util.UUID;
 import net.mirai.dynamicportals.chat.ProgressNotifier;
 import net.mirai.dynamicportals.hub.HubSnapshotBuilder;
@@ -13,7 +12,6 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class HubNetworkHandler {
-    private static final int MAX_PARTY_SIZE = 8;
 
     private static final String ACTION_REFRESH = "refresh";
     private static final String ACTION_PARTY_CREATE = "party_create";
@@ -98,9 +96,8 @@ public final class HubNetworkHandler {
             return ActionResult.failure("Party not found.");
         }
 
-        Set<UUID> members = partyData.getPartyMembers(partyId);
-        if (members.size() >= MAX_PARTY_SIZE) {
-            return ActionResult.failure("Party is full (max " + MAX_PARTY_SIZE + ").");
+        if (PartyStore.isFull(player.level(), partyId)) {
+            return ActionResult.failure("Party is full (max " + PartyStore.MAX_PARTY_SIZE + ").");
         }
 
         if (!PartyStore.joinParty(player, partyId)) {

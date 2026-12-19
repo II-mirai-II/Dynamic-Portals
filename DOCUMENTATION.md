@@ -221,7 +221,7 @@ Party behavior:
 
 - Codes are 5 characters long.
 - Codes use clear uppercase letters and numbers.
-- A party can have up to 8 members.
+- A party can have up to 20 members.
 - The leader can dissolve the party.
 - If the leader leaves and members remain, leadership transfers.
 - If the last member leaves, the party is deleted.

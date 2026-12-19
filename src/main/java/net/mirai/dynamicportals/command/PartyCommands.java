@@ -17,7 +17,6 @@ import net.minecraft.world.level.Level;
  * Handler class for all /dp party subcommands.
  */
 public class PartyCommands {
-    private static final int MAX_PARTY_SIZE = 8;
     /**
      * Build the /dp party subtree.
      */
@@ -100,9 +99,8 @@ public class PartyCommands {
             return 0;
         }
 
-        Set<UUID> members = partyData.getPartyMembers(partyId);
-        if (members.size() >= MAX_PARTY_SIZE) {
-            source.sendFailure(Component.literal("Party is full (max " + MAX_PARTY_SIZE + " members).")
+        if (PartyStore.isFull(player.level(), partyId)) {
+            source.sendFailure(Component.literal("Party is full (max " + PartyStore.MAX_PARTY_SIZE + " members).")
                 .withStyle(ChatFormatting.RED));
             return 0;
         }

@@ -10,6 +10,8 @@ import net.minecraft.world.level.Level;
  * Provides static helper methods to manage party membership and lookups.
  */
 public final class PartyStore {
+    public static final int MAX_PARTY_SIZE = 20;
+
     private PartyStore() {
     }
 
@@ -64,6 +66,13 @@ public final class PartyStore {
     public static Set<UUID> getPartyMembers(Level level, UUID partyId) {
         PartyData data = PartyData.get(level);
         return data.getPartyMembers(partyId);
+    }
+
+    /**
+     * Check if a party has reached {@link #MAX_PARTY_SIZE}.
+     */
+    public static boolean isFull(Level level, UUID partyId) {
+        return getPartyMembers(level, partyId).size() >= MAX_PARTY_SIZE;
     }
 
     /**
